@@ -66,7 +66,7 @@ export const peopleData: PeopleData = {
       order: 10
     },
     {
-      name: "Mingyu Jung",
+      name: "Mingyu Jung, Ph.D.",
       title: "Postdoctoral Fellow",
       labStart: "2026-10",
       group: "Postdoctoral Fellows",

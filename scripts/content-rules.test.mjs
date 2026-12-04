@@ -175,7 +175,7 @@ test("the three confirmed 2024 graduate starts stay aligned with James's correct
 });
 
 test("October 30 roster corrections include Mingyu and Jesse's confirmed start date", () => {
-  const mingyu = peopleData.currentMembers.filter((person) => person.name === "Mingyu Jung");
+  const mingyu = peopleData.currentMembers.filter((person) => person.name === "Mingyu Jung, Ph.D.");
   assert.equal(mingyu.length, 1);
   assert.equal(mingyu[0].title, "Postdoctoral Fellow");
   assert.equal(mingyu[0].group, "Postdoctoral Fellows");
