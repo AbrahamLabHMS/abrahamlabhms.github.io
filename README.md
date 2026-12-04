@@ -3,7 +3,7 @@
 Static Astro site for the Abraham Lab at Harvard Medical School.
 
 Repository: [AbrahamLabHMS/abrahamlabhms.github.io](https://github.com/AbrahamLabHMS/abrahamlabhms.github.io).
-GitHub Pages address: [abrahamlabhms.github.io](https://abrahamlabhms.github.io/).
+Site address: [abrahamlab.med.harvard.edu](https://abrahamlab.med.harvard.edu/). The GitHub Pages address, `abrahamlabhms.github.io`, redirects to it.
 The repository name follows GitHub's account-site naming requirement; the project is named **Abraham Lab Website**.
 
 ## Local development
@@ -16,10 +16,10 @@ npm run dev
 ## Production build
 
 ```bash
-SITE_URL=https://abrahamlabhms.github.io SITE_BASE_PATH= npm run build
+SITE_URL=https://abrahamlab.med.harvard.edu SITE_BASE_PATH= npm run build
 ```
 
-The Pages workflow uses this root-domain configuration. The HMS custom domain is not connected yet; coordinate that change with HMS IT before changing the deployment URL or adding a `CNAME` file.
+The Pages workflow uses this root-domain configuration. The HMS custom domain was connected on 2026-12-03 and is set in `Settings > Pages > Custom domain`; because the site deploys through GitHub Actions, no `CNAME` file is needed. HMS IT maintains two DNS records for it: a CNAME from `abrahamlab.med.harvard.edu` to `abrahamlabhms.github.io`, and a `_github-pages-challenge-AbrahamLabHMS` TXT record that keeps the domain verified for the AbrahamLabHMS account. Both must stay in place; without the TXT record another GitHub account can claim the address.
 
 The GitHub Actions workflow in `.github/workflows/deploy.yml` validates and builds the site, checks screenshots, and runs the accessibility/browser tests before publishing that same `_site` artifact. A failed check leaves the previous deployment serving.
 

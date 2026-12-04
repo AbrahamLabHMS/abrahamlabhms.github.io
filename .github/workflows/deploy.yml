@@ -39,8 +39,8 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: "1"
       PLAYWRIGHT_BROWSERS_PATH: .cache/ms-playwright
-      # This account-level Pages site is served at the domain root.
-      SITE_URL: https://abrahamlabhms.github.io
+      # This account-level Pages site is served at the root of the HMS custom domain.
+      SITE_URL: https://abrahamlab.med.harvard.edu
       SITE_BASE_PATH: ""
 
     steps:

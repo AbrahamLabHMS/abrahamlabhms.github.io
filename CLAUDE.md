@@ -4,7 +4,7 @@ Claude Code loads this file automatically. `README.md` is the operating manual; 
 
 ## What this is
 
-- The Abraham Lab website (Harvard Medical School / HHMI): an Astro site owned by the AbrahamLabHMS GitHub organization and published by GitHub Actions to https://abrahamlabhms.github.io/. James has write access; the organization owner controls repository settings such as branch protection.
+- The Abraham Lab website (Harvard Medical School / HHMI): an Astro site owned by the AbrahamLabHMS GitHub organization and published by GitHub Actions to https://abrahamlab.med.harvard.edu/ (the HMS custom domain, connected 2026-12-03; https://abrahamlabhms.github.io/ redirects to it). James has write access; the organization owner controls repository settings such as branch protection.
 - Content lives in `src/data/` (`people.ts`, `publications.ts`, `research.ts`, news) and `src/pages/`; images under `public/assets/images/`; research notes and review evidence under `references/` and `output/`.
 - Jonathan Abraham sets content direction. His review with James on 2026-10-29 (Zoom AI summary in James's Zoom account) is the reference for the current content items.
 
