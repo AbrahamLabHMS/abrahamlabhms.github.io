@@ -75,6 +75,10 @@ export const peopleData: PeopleData = {
     {
       name: "Jesse Plung",
       title: "Graduate Student",
+      linkedin: {
+        url: "https://www.linkedin.com/in/jesse-plung-0377b414a/",
+        optedIn: true
+      },
       programTags: ["Virology"],
       labStart: "2023-08",
       group: "Graduate Students",
