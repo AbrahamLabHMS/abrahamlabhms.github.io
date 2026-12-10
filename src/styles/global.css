@@ -629,12 +629,18 @@ html:not(.js) .site-header {
 
 /* The HHMI file has empty space on both sides (about 10.6% each); pull it in so spacing is measured
    from the visible logo. */
-.endorsement-band__marks a:last-child img {
+/* The HHMI image file has blank space on both sides. The link is pulled in
+   by that amount so the visible logo lines up with its neighbours, and the
+   image stays fully inside its link. */
+.endorsement-band__marks a:last-child {
   --hhmi-width: 16.5rem;
+  margin-inline: calc(var(--hhmi-width) * -0.106);
+}
+
+.endorsement-band__marks a:last-child img {
   width: var(--hhmi-width);
   max-width: none;
   max-height: 5.5rem;
-  margin-inline: calc(var(--hhmi-width) * -0.106);
 }
 
 .endorsement-band__marks img {
@@ -2169,7 +2175,7 @@ html:not(.js) .site-header {
     width: 17.5rem;
   }
 
-  .endorsement-band__marks a:last-child img {
+  .endorsement-band__marks a:last-child {
     --hhmi-width: 14rem;
   }
 }
@@ -2212,10 +2218,13 @@ html:not(.js) .site-header {
     width: 25rem;
   }
 
+  .endorsement-band__marks a:last-child {
+    margin-inline: 0;
+  }
+
   .endorsement-band__marks a:last-child img {
     width: 17rem;
     max-width: 100%;
-    margin-inline: 0;
   }
 
   .publication-feature__grid {
