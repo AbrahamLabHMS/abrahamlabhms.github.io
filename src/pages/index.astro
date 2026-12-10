@@ -62,6 +62,13 @@ const otherRecentPapers = proofPapers.filter((item) => item.title !== recentPape
   <section class="endorsement-band" aria-label="Institutional affiliations">
     <div class="shell endorsement-band__inner">
       <p class="endorsement-band__title">{siteData.institutionTitle}</p>
+      <img
+        class="endorsement-band__lab-logo"
+        src={withBase(siteData.labLogo.src)}
+        alt={siteData.labLogo.alt}
+        width={siteData.labLogo.width}
+        height={siteData.labLogo.height}
+      />
       <div class="endorsement-band__marks">
         {siteData.affiliations.map((affiliation) => (
           <a href={affiliation.href} target="_blank" rel="noreferrer" aria-label={affiliation.name}>

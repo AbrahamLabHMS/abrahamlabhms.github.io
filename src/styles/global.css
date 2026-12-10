@@ -582,26 +582,31 @@ html:not(.js) .site-header {
 .endorsement-band__inner {
   min-height: 10rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 44rem);
+  grid-template-columns: minmax(0, 17.5rem) auto auto auto;
+  justify-content: space-between;
   align-items: center;
-  gap: 2.25rem;
+  gap: 1.5rem;
   padding-block: 2rem;
 }
 
 .endorsement-band__title {
   min-width: 0;
   max-width: none;
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 650;
   line-height: 1.5;
 }
 
+.endorsement-band__lab-logo {
+  width: 15.5rem;
+  max-width: 100%;
+  height: auto;
+}
+
+/* On wide screens the two institutional logos join the same row as the text and the lab logo,
+   so all four items are spaced evenly. */
 .endorsement-band__marks {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2rem;
+  display: contents;
 }
 
 .endorsement-band__marks a {
@@ -618,13 +623,18 @@ html:not(.js) .site-header {
 }
 
 .endorsement-band__marks a:first-child img {
-  width: 25rem;
+  width: 21rem;
   max-height: 6.5rem;
 }
 
+/* The HHMI file has empty space on both sides (about 10.6% each); pull it in so spacing is measured
+   from the visible logo. */
 .endorsement-band__marks a:last-child img {
-  width: 17rem;
+  --hhmi-width: 16.5rem;
+  width: var(--hhmi-width);
+  max-width: none;
   max-height: 5.5rem;
+  margin-inline: calc(var(--hhmi-width) * -0.106);
 }
 
 .endorsement-band__marks img {
@@ -2150,6 +2160,20 @@ html:not(.js) .site-header {
   }
 }
 
+@media (max-width: 1320px) {
+  .endorsement-band__lab-logo {
+    width: 13rem;
+  }
+
+  .endorsement-band__marks a:first-child img {
+    width: 17.5rem;
+  }
+
+  .endorsement-band__marks a:last-child img {
+    --hhmi-width: 14rem;
+  }
+}
+
 @media (max-width: 1180px) {
   :root {
     --section-space: 6.5rem;
@@ -2168,8 +2192,30 @@ html:not(.js) .site-header {
     gap: 1rem;
   }
 
+  .endorsement-band__title {
+    font-size: 1rem;
+  }
+
+  .endorsement-band__lab-logo {
+    width: 17rem;
+  }
+
   .endorsement-band__marks {
+    min-width: 0;
+    display: flex;
+    align-items: center;
     justify-content: flex-start;
+    gap: 2rem;
+  }
+
+  .endorsement-band__marks a:first-child img {
+    width: 25rem;
+  }
+
+  .endorsement-band__marks a:last-child img {
+    width: 17rem;
+    max-width: 100%;
+    margin-inline: 0;
   }
 
   .publication-feature__grid {

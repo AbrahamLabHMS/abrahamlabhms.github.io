@@ -89,6 +89,12 @@ export type SiteData = {
       height: number;
     };
   };
+  labLogo: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
   institutionLabel: string;
   institutionTitle: string;
   institutionSummary: string;

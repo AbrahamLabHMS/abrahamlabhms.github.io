@@ -59,6 +59,12 @@ export const siteData = {
       height: 630
     }
   },
+  labLogo: {
+    src: "/assets/images/brands/abraham-lab-pride-logo.svg",
+    width: 1874,
+    height: 432,
+    alt: "Abraham Lab logo with a rainbow pride stripe"
+  },
   institutionLabel: "Affiliation",
   institutionTitle: "Department of Microbiology, Blavatnik Institute, Harvard Medical School",
   institutionSummary:
