@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   compareBibliography,
   collectPublicationReport,
+  politeRequests,
   renderMarkdown,
   reportExitCode,
   writePublicationReport
@@ -91,6 +92,26 @@ test("a complete check with no changes succeeds", async () => {
   assert.equal(reportExitCode(report), 0);
   assert.deepEqual(report.sourceErrors, []);
   assert.match(renderMarkdown(report), /No publication changes require review\./);
+});
+
+test("a rate-limited Crossref lookup is retried, so the check still completes", async () => {
+  let refusals = 0;
+  const fixture = fixtureFetch({ crossref: (url) => {
+    const doi = url.pathname.replace("/works/", "");
+    if (doi === journal.doi && refusals++ === 0) return new Response("slow down", { status: 429, statusText: "Too Many Requests" });
+    return crossrefRecord(doi);
+  } });
+  const waits = [];
+  const report = await collectPublicationReport({ publications: [journal, preprint], fetchImpl: fixture.fetchImpl, now,
+    requests: { ...politeRequests, minInterval: 0, sleep: async (ms) => { waits.push(ms); } } });
+  assert.equal(refusals, 2);
+  assert.deepEqual(waits, [politeRequests.retryDelay]);
+  assert.equal(report.status, "complete");
+  assert.equal(reportExitCode(report), 0);
+  const unpaced = await collectPublicationReport({ publications: [journal, preprint], now,
+    fetchImpl: fixtureFetch({ crossref: () => new Response("slow down", { status: 429, statusText: "Too Many Requests" }) }).fetchImpl });
+  assert.equal(unpaced.status, "incomplete");
+  assert.ok(unpaced.sourceErrors.some((item) => /Crossref metadata comparison failed .* 429 Too Many Requests/.test(item)));
 });
 
 test("an unavailable required source fails but does not stop independent checks", async () => {

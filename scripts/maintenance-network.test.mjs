@@ -85,6 +85,77 @@ test("metadata redirects stay on approved HTTPS origins with a shared deadline",
   assert.equal(loops, 6);
 });
 
+test("a rate-limited or unavailable source is retried with backoff, honoring Retry-After", async () => {
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  let calls = 0;
+  const get = createMetadataReader({ retries: 3, retryDelay: 100, sleep, fetchImpl: async () => {
+    calls++;
+    if (calls === 1) return new Response("slow down", { status: 429, statusText: "Too Many Requests" });
+    if (calls === 2) return new Response("slow down", { status: 429, headers: { "retry-after": "7" } });
+    if (calls === 3) return new Response("busy", { status: 503, headers: { "retry-after": "9999" } });
+    return Response.json({ ok: true });
+  } });
+  assert.deepEqual(await get(`${api}limited`), { ok: true });
+  assert.equal(calls, 4);
+  assert.deepEqual(waits, [100, 7000, 60000]);
+});
+
+test("retries stop at the limit and skip failures that a retry cannot fix", async () => {
+  const sleep = async () => {};
+  let limited = 0;
+  const refused = createMetadataReader({ retries: 2, retryDelay: 1, sleep, fetchImpl: async () => {
+    limited++;
+    return new Response("slow down", { status: 429, statusText: "Too Many Requests" });
+  } });
+  await assert.rejects(refused(`${api}always`), /429 Too Many Requests for https:\/\/api\.crossref\.org\/works\/always/);
+  assert.equal(limited, 3);
+  for (const reply of [() => new Response("missing", { status: 404 }), () => new Response("oops"), () => { throw new Error("Offline fixture"); }]) {
+    let calls = 0;
+    const get = createMetadataReader({ retries: 3, retryDelay: 1, sleep, fetchImpl: async () => { calls++; return reply(); } });
+    await assert.rejects(get(`${api}permanent`));
+    assert.equal(calls, 1);
+  }
+  let unset = 0;
+  const plain = createMetadataReader({ fetchImpl: async () => { unset++; return new Response("slow down", { status: 429 }); } });
+  await assert.rejects(plain(`${api}default`), /429/);
+  assert.equal(unset, 1);
+  assert.throws(() => createMetadataReader({ retries: 6 }), /request policy/);
+  assert.throws(() => createMetadataReader({ minInterval: -1 }), /request policy/);
+});
+
+test("a timeout or dropped connection is retried with a fresh deadline", async () => {
+  const signals = [];
+  const get = createMetadataReader({ retries: 2, retryDelay: 1, sleep: async () => {}, fetchImpl: async (url, options) => {
+    signals.push(options.signal);
+    if (signals.length === 1) throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    if (signals.length === 2) throw new TypeError("fetch failed");
+    return Response.json({ ok: true });
+  } });
+  assert.deepEqual(await get(`${api}slow`), { ok: true });
+  assert.equal(signals.length, 3);
+  assert.notEqual(signals[0], signals[1]);
+});
+
+test("requests to one source are spaced out; other sources are not held back", async () => {
+  let time = 1000;
+  const waits = [];
+  const starts = [];
+  const get = createMetadataReader({ minInterval: 400, clock: () => time,
+    // Let work that is already due start before the simulated clock moves on.
+    sleep: async (ms) => { waits.push(ms); const until = time + ms; await new Promise(setImmediate); time = Math.max(time, until); },
+    fetchImpl: async (url) => { starts.push([url.hostname, time]); time += 50; return Response.json({}); } });
+  await get(`${api}one`);
+  await get(`${api}two`);
+  await get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?term=x");
+  time += 1000;
+  await get(`${api}three`);
+  await Promise.all([get(`${api}four`), get(`${api}five`)]);
+  assert.deepEqual(starts, [["api.crossref.org", 1000], ["api.crossref.org", 1400], ["eutils.ncbi.nlm.nih.gov", 1450],
+    ["api.crossref.org", 2500], ["api.crossref.org", 2900], ["api.crossref.org", 3300]]);
+  assert.deepEqual(waits, [350, 350, 400]);
+});
+
 test("public address policy covers IPv4, IPv6 and mapped/special-use addresses", () => {
   for (const ip of ["0.0.0.0", "10.1.2.3", "100.100.100.200", "127.0.0.1", "169.254.169.254", "172.31.1.1",
     "192.168.1.1", "192.0.2.1", "198.18.0.1", "198.51.100.1", "203.0.113.1", "224.0.0.1", "255.255.255.255",

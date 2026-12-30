@@ -527,8 +527,13 @@ export function renderMarkdown(report) {
   return `${lines.join("\n")}\n`;
 }
 
-export async function collectPublicationReport({ publications, fetchImpl = globalThis.fetch, now = new Date() }) {
-  const getJson = createMetadataReader({ fetchImpl,
+// Crossref allows five requests a second and NCBI three, and both refuse the
+// excess with 429. Space requests to each source and retry a refused or
+// timed-out one, so a busy source does not turn the weekly check incomplete.
+export const politeRequests = { minInterval: 400, retries: 3, retryDelay: 2000 };
+
+export async function collectPublicationReport({ publications, fetchImpl = globalThis.fetch, now = new Date(), requests = {} }) {
+  const getJson = createMetadataReader({ fetchImpl, ...requests,
     headers: { Accept: "application/json", "User-Agent": userAgent } });
   const localDois = new Set(publications.map((item) => normalizeDoi(item.doi)).filter(Boolean));
   const localPmids = new Set(publications.map((item) => String(item.pmid || "")).filter(Boolean));
@@ -628,7 +633,7 @@ export async function writePublicationReport(report, {
 }
 
 async function main() {
-  const report = await collectPublicationReport({ publications: await loadPublications() });
+  const report = await collectPublicationReport({ publications: await loadPublications(), requests: politeRequests });
   const markdown = await writePublicationReport(report);
   process.stdout.write(markdown);
   const annotation = (value) => String(value).replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
